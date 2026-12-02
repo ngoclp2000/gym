@@ -1,0 +1,27 @@
+# NHỊP · Phòng tập cá nhân
+
+Web app tiếng Việt để lên lộ trình gym, xem kỹ thuật bằng mô phỏng 3D và theo dõi tiến độ.
+
+## Chạy trên máy
+
+Node.js 22.12 trở lên được khuyến nghị.
+
+```sh
+npm ci
+npm run dev
+```
+
+Mở địa chỉ Vite in trong terminal. Chạy `npm test` để kiểm tra cách sinh lộ trình, chuyển bài và tính streak. Chạy `npm run build` để tạo bản tĩnh trong `dist/`.
+
+## Tính năng
+
+- Điều chỉnh lộ trình theo mục tiêu, kinh nghiệm, dụng cụ, thời lượng và số buổi mỗi tuần.
+- Xem 11 bài tập với mô hình 3D dựng bằng Three.js. Kéo để xoay, đổi góc, phát chậm hoặc đặt lại. Ảnh WebP dự phòng được kết xuất từ chính mô hình và tư thế mặc định của mỗi bài.
+- Ghi từng hiệp, bấm giờ cho bài giữ tư thế và đếm ngược thời gian nghỉ. Có thể rời rồi mở lại buổi đang tập.
+- Xem lịch sử, tiến độ theo tuần và chuỗi ngày tập. Một ngày được tính sau khi lưu ít nhất một buổi hoàn tất. Ngày được xác định theo múi giờ của thiết bị.
+
+Lộ trình, buổi đang tập và lịch sử lưu bằng `localStorage` trên từng trình duyệt. Bản hiện tại dùng mô hình minh họa động tác và không có tài khoản hay đồng bộ qua thiết bị.
+
+## Thiết kế
+
+Bố cục tập trung vào trình mô phỏng và kỹ thuật, với lịch tập và tiến độ bên cạnh. Quy tắc phân cấp, màu, tương tác và kiểm tra ở nhiều chiều rộng tham khảo [Impeccable](https://impeccable.style/) và [TasteSkill](https://www.tasteskill.dev/). Xem [DESIGN.md](DESIGN.md) để biết quy ước giao diện.
