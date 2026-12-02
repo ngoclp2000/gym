@@ -3,6 +3,7 @@ import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { exerciseClips } from './extra-clips.mjs';
+import { machineClips } from './machine-clips.mjs';
 
 const [assets, output] = process.argv.slice(2);
 if (!assets || !output) throw new Error('Usage: tsx generate.mjs <Ara assets directory> <output.glb>');
@@ -196,6 +197,7 @@ const exercises = [
     clip, bounce, alternating, track, mix, side, both, hand, hands, FISTS, fingers, fist,
     planted, pushUp, dumbbellCurl, bridge, reverseLunge, hipHinge, row, press,
   }),
+  ...machineClips({ clip, bounce, mix, both, side, hands, hand, FISTS, fist, planted }),
 ];
 
 const library = await nodeLibrary(resolve(assets));

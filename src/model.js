@@ -76,7 +76,8 @@ export function makeAthlete(scene, source, exerciseId, equipment) {
   action.paused = true;
 
   const weights = Array.from({ length: equipment === 'pair' ? 2 : equipment ? 1 : 0 }, makeDumbbell);
-  const hands = weights.length ? ['Left', 'Right'].map((side) => handBones(actor, side)) : [];
+  const hands = ['Left', 'Right'].map((side) => handBones(actor, side));
+  const joints = new Map();
   weights.forEach((weight) => scene.add(weight));
 
   let previous = -1;
@@ -109,6 +110,13 @@ export function makeAthlete(scene, source, exerciseId, equipment) {
   return {
     duration: clip.duration,
     update,
+    grip(side, target) {
+      return target.copy(gripOf(hands[side === 'Left' ? 0 : 1]).center);
+    },
+    joint(name, target) {
+      if (!joints.has(name)) joints.set(name, actor.getObjectByName(name));
+      return joints.get(name).getWorldPosition(target);
+    },
     dispose() {
       mixer.stopAllAction();
       mixer.uncacheRoot(actor);

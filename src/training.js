@@ -10,6 +10,13 @@ export const goalLabels = {
 };
 
 const templates = {
+  gym: [
+    ['Thân dưới', ['leg_press', 'seated_leg_curl', 'leg_extension', 'calf_raise', 'plank']],
+    ['Thân trên', ['machine_chest_press', 'lat_pulldown', 'machine_shoulder_press', 'seated_cable_row', 'triceps_pushdown']],
+    ['Toàn thân', ['leg_press', 'seated_cable_row', 'machine_chest_press', 'face_pull', 'deadbug']],
+    ['Thân dưới & cơ lõi', ['leg_extension', 'seated_leg_curl', 'leg_press', 'bird_dog', 'side_plank']],
+    ['Thân trên & cơ lõi', ['lat_pulldown', 'cable_crossover', 'face_pull', 'triceps_pushdown', 'reverse_crunch']],
+  ],
   dumbbells: [
     ['Thân dưới', ['goblet', 'deadlift', 'lunge', 'bridge', 'plank']],
     ['Thân trên', ['row', 'floor_press', 'press', 'hammer_curl', 'deadbug']],

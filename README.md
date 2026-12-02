@@ -16,8 +16,8 @@ Mở địa chỉ Vite in trong terminal. Chạy `npm test` để kiểm tra cá
 ## Tính năng
 
 - Điều chỉnh lộ trình theo mục tiêu, kinh nghiệm, dụng cụ, thời lượng và số buổi mỗi tuần.
-- Xem 45 bài tập thuộc 7 nhóm cơ với nhân vật 3D có khung xương bằng Three.js. Kéo để xoay, đổi góc, phát chậm hoặc tua tới từng mốc của động tác. Ảnh WebP dự phòng được kết xuất từ cùng mô hình. Xem [nguồn và cách xuất GLB](tools/avatar/README.md).
-- Tìm theo tên tiếng Việt hoặc tiếng Anh và lọc theo nhóm cơ, dụng cụ. Mỗi bài có hướng dẫn và liên kết nguồn kỹ thuật.
+- Xem 55 bài tập thuộc 7 nhóm cơ với nhân vật 3D có khung xương bằng Three.js. Kéo để xoay, đổi góc, phát chậm hoặc tua tới từng mốc của động tác. Ảnh WebP dự phòng được kết xuất từ cùng mô hình. Xem [nguồn và cách xuất GLB](tools/avatar/README.md).
+- Tìm theo tên tiếng Việt hoặc tiếng Anh và lọc theo nhóm cơ và dụng cụ, gồm máy tập và máy cáp. Mỗi bài có hướng dẫn và liên kết nguồn kỹ thuật.
 - Chọn từ buổi gợi ý hoặc tự xếp danh sách hôm nay. Thêm, bỏ, đổi thứ tự và chỉnh hiệp, lần hoặc thời gian giữ.
 - Ghi từng hiệp, bấm giờ cho bài giữ tư thế và đếm ngược thời gian nghỉ. Có thể rời rồi mở lại buổi đang tập.
 - Xem lịch sử, tiến độ theo tuần và chuỗi ngày tập. Một ngày được tính sau khi lưu ít nhất một buổi hoàn tất. Ngày được xác định theo múi giờ của thiết bị.

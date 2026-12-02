@@ -1,6 +1,8 @@
 export const groups = ['Ngực', 'Lưng', 'Vai', 'Tay', 'Đùi & bắp chân', 'Mông & đùi sau', 'Bụng & cơ lõi'];
 
 export const gear = {
+  machine: 'Máy tập',
+  cable: 'Máy cáp',
   body: 'Không dụng cụ',
   dumbbell: 'Tạ đơn',
   bench: 'Ghế hoặc bục',
@@ -16,12 +18,22 @@ function exercise(name, group, muscles, alias, reps, source, cues, options = {})
   return {
     name, group, muscles, alias, reps, source, cues,
     equipment: gear[options.gear ?? (options.load ? 'dumbbell' : 'body')],
-    icon: options.load ? 'Dumbbell' : group === core ? 'Focus' : group === legs ? 'Footprints' : 'Activity',
+    icon: options.load || ['machine', 'cable'].includes(options.gear) ? 'Dumbbell' : group === core ? 'Focus' : group === legs ? 'Footprints' : 'Activity',
     ...options,
   };
 }
 
 export const exercises = {
+  machine_chest_press: exercise('Đẩy ngực bằng máy', chest, 'Ngực, tay sau, vai trước', 'machine chest press seated chest press', 12, nasm('chest-press-machine'), [
+    'Chỉnh ghế để tay nắm ngang giữa ngực, tựa lưng và đặt chân vững.',
+    'Đẩy tay nắm về trước, giữ cổ tay thẳng và khuỷu hơi chùng ở cuối.',
+    'Đưa tay nắm về gần ngực có kiểm soát.',
+  ], { gear: 'machine' }),
+  cable_crossover: exercise('Ép ngực cáp chéo', chest, 'Ngực, vai trước', 'cable crossover standing cable fly', 12, nasm('cable-crossover'), [
+    'Đứng giữa hai ròng rọc, bước một chân ra trước, khuỷu hơi gập.',
+    'Khép hai tay theo cung tròn, đưa tay nắm gặp nhau trước ngực.',
+    'Mở tay chậm về vị trí đầu trong tầm vai thoải mái.',
+  ], { gear: 'cable' }),
   pushup: exercise('Chống đẩy gối', chest, 'Ngực, tay sau', 'bent knee push-up modified pushup', 8, ace('13/bent-knee-push-up'), [
     'Chống tay hơi rộng hơn vai, đặt gối lên sàn.',
     'Giữ vai, hông và gối thành một đường khi hạ ngực.',
@@ -53,6 +65,16 @@ export const exercises = {
     'Đẩy lên, duy trì lực ép và giữ cổ tay thẳng.',
   ], { load: 'pair', related: true }),
 
+  lat_pulldown: exercise('Kéo xô máy cao', back, 'Xô, lưng trên, tay trước', 'lat pulldown cable pull down seated', 12, ace('158/seated-lat-pulldown'), [
+    'Chỉnh đệm giữ đùi, nắm thanh rộng hơn vai và nâng ngực nhẹ.',
+    'Kéo khuỷu xuống hai bên, đưa thanh về phía trước ngực trên.',
+    'Đưa thanh lên chậm, giữ thân ổn định.',
+  ], { gear: 'cable' }),
+  seated_cable_row: exercise('Kéo cáp ngồi', back, 'Xô, lưng giữa, tay trước', 'seated cable row close grip', 12, nasm('seated-machine-row-close-grip'), [
+    'Tựa bàn chân lên bệ, chùng gối và ngồi thẳng.',
+    'Kéo tay nắm về vùng sườn dưới, hướng khuỷu ra sau.',
+    'Duỗi tay chậm, giữ góc thân người ổn định.',
+  ], { gear: 'cable' }),
   row: exercise('Kéo tạ gập người', back, 'Lưng giữa, xô, tay trước', 'bent over dumbbell row', 10, ace('12/bent-over-row'), [
     'Gập từ hông, hơi chùng gối và để tạ dưới vai.',
     'Kéo khuỷu tay về phía hông, giữ thân người ổn định.',
@@ -84,6 +106,16 @@ export const exercises = {
     'Hạ vai từ từ về vị trí đầu.',
   ], { load: 'pair', related: true }),
 
+  machine_shoulder_press: exercise('Đẩy vai bằng máy', shoulders, 'Vai, tay sau', 'machine shoulder press seated close grip', 12, ace('187/seated-machine-close-grip-shoulder-press'), [
+    'Chỉnh ghế để tay nắm gần ngang vai và tựa lưng vào đệm.',
+    'Đẩy lên, giữ sườn và thắt lưng ổn định.',
+    'Hạ tay nắm về ngang vai có kiểm soát.',
+  ], { gear: 'machine' }),
+  face_pull: exercise('Kéo dây về ngang mặt', shoulders, 'Vai sau, lưng trên', 'face pull rope cable rear delts', 15, nasm('face-pull'), [
+    'Đặt ròng rọc khoảng ngang mặt, đứng vững và nắm hai đầu dây.',
+    'Kéo dây về phía mặt, tách hai tay tới hai bên thái dương.',
+    'Đưa tay về trước chậm, giữ vai ở vị trí thoải mái.',
+  ], { gear: 'cable' }),
   press: exercise('Đẩy tạ qua đầu', shoulders, 'Vai, tay sau', 'dumbbell overhead shoulder press', 10, ace('71/standing-shoulder-press'), [
     'Nâng tạ ngang vai, siết bụng và giữ lưng ổn định.',
     'Đẩy tạ lên trên đến khi cánh tay gần duỗi thẳng.',
@@ -110,6 +142,11 @@ export const exercises = {
     'Đẩy sàn ra xa, giữ hông cao suốt lượt.',
   ]),
 
+  triceps_pushdown: exercise('Ép cáp tay sau', arms, 'Tay sau', 'tricep triceps pushdown cable pressdown rope', 12, ace('3/triceps-pressdown'), [
+    'Đứng đối diện máy cáp, nắm hai đầu dây, kẹp nhẹ khuỷu sát sườn.',
+    'Duỗi khuỷu để đẩy dây xuống cạnh đùi.',
+    'Gập khuỷu đưa dây lên chậm, giữ cánh tay trên ở vị trí cũ.',
+  ], { gear: 'cable' }),
   curl: exercise('Cuốn tạ tay trước', arms, 'Tay trước, cẳng tay', 'dumbbell biceps curl supinated', 12, ace('322/standing-bicep-curl'), [
     'Đứng thẳng, khuỷu sát sườn, lòng bàn tay hướng ra trước.',
     'Gập khuỷu để đưa tạ về vai, giữ cánh tay trên ổn định.',
@@ -141,6 +178,18 @@ export const exercises = {
     'Đẩy người lên theo một đường thẳng từ vai đến gót.',
   ], { related: true }),
 
+  leg_press: exercise('Đạp đùi bằng máy', legs, 'Đùi trước, mông, đùi sau', 'leg press horizontal seated machine', 12, ace('154/seated-leg-press'), [
+    'Tựa lưng và hông vào đệm, đặt cả bàn chân lên bàn đạp.',
+    'Đẩy qua cả bàn chân, hướng gối theo mũi chân và giữ gối hơi chùng ở cuối.',
+    'Đưa bàn đạp về chậm, dừng trước khi hông nhấc khỏi ghế.',
+  ], { gear: 'machine' }),
+  leg_extension: exercise('Duỗi đùi trước bằng máy', legs, 'Đùi trước', 'leg extension knee extension machine', 12, {
+    label: 'Mayo Clinic', url: 'https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/knee-extension/vid-20084686',
+  }, [
+    'Ngồi tựa lưng, đặt đệm lăn ngay phía trên cổ chân.',
+    'Duỗi gối gần thẳng, giữ đùi trên đệm ghế.',
+    'Hạ chân chậm về vị trí gối gập.',
+  ], { gear: 'machine' }),
   goblet: exercise('Squat với tạ đơn', legs, 'Đùi trước, mông', 'goblet squat dumbbell', 12, ace('362/goblet-squat'), [
     'Giữ tạ sát ngực, hai chân rộng bằng vai.',
     'Hạ hông chậm, giữ gót chân chạm sàn.',
@@ -182,6 +231,11 @@ export const exercises = {
     'Giữ cả bàn chân trên sàn và tiếp tục thở đều.',
   ], { gear: 'wall', seconds: 30, static: true }),
 
+  seated_leg_curl: exercise('Gập đùi sau bằng máy', hips, 'Đùi sau', 'seated leg curl hamstring machine', 12, nasm('seated-leg-curl'), [
+    'Canh gối ngang trục máy, giữ đùi dưới đệm và đặt đệm lăn sau cổ chân.',
+    'Gập gối kéo đệm lăn xuống dưới ghế, giữ hông tựa vững.',
+    'Duỗi gối trở lại có kiểm soát.',
+  ], { gear: 'machine' }),
   deadlift: exercise('Romanian deadlift', hips, 'Đùi sau, mông', 'rdl dumbbell hip hinge romanian deadlift', 10, rdl, [
     'Cầm tạ trước đùi và hơi chùng gối.',
     'Đẩy hông ra sau, giữ tạ sát chân khi hạ xuống.',

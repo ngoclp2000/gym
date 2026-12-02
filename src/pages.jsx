@@ -6,7 +6,7 @@ import { dateFromKey, dateKey, exercises, goalLabels, planFor, streakFor, weekFo
 const fields = [
   ['goal', 'Mục tiêu', Object.entries(goalLabels)],
   ['level', 'Kinh nghiệm', [['beginner', 'Mới bắt đầu'], ['experienced', 'Đã tập thường xuyên']]],
-  ['equipment', 'Dụng cụ', [['dumbbells', 'Có tạ đơn'], ['bodyweight', 'Không dụng cụ']]],
+  ['equipment', 'Dụng cụ', [['gym', 'Có máy gym'], ['dumbbells', 'Có tạ đơn'], ['bodyweight', 'Không dụng cụ']]],
   ['days', 'Số buổi mỗi tuần', [[2, '2 buổi'], [3, '3 buổi'], [4, '4 buổi'], [5, '5 buổi']]],
   ['minutes', 'Thời lượng mỗi buổi', [[15, '15 phút'], [30, '30 phút'], [45, '45 phút']]],
 ];

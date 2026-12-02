@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { addMachine, machineView } from './machines.js';
 import { addStage, loadTrainer, makeAthlete } from './model.js';
 
 const defaultView = { angle: .78, elevation: .14, y: .858, z: 0, height: 2.02, width: 1.77, phase: .32 };
@@ -61,8 +62,9 @@ export async function createScene(canvas, exerciseId, exercise, onFailure, onPha
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera();
   const athlete = makeAthlete(scene, source, exerciseId, exercise.load);
-  const framing = { ...defaultView, ...exerciseViews[exerciseId] };
+  const framing = { ...defaultView, ...exerciseViews[exerciseId], ...machineView(exerciseId) };
   addStage(scene, framing.mat, exercise.gear);
+  const animateMachine = addMachine(scene, athlete, exerciseId);
 
   let playing = false;
   let speed = 1;
@@ -89,6 +91,7 @@ export async function createScene(canvas, exerciseId, exercise, onFailure, onPha
     );
     camera.lookAt(target);
     athlete.update(phase);
+    animateMachine?.(phase);
     renderer.render(scene, camera);
     if (shaderFailed) {
       lost = true;

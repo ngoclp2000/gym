@@ -30,3 +30,15 @@ test('today uses the selected order and doses, and expires at the next local dat
   assert.equal(workoutForToday({ ...selection, exercises: [] }, suggested, '2026-12-02').exercises.length, 0);
   assert.equal(workoutForToday(selection, suggested, '2026-12-03'), suggested);
 });
+
+test('machine and cable exercises are filterable and the gym preference recommends them', () => {
+  const [machines, cables] = [gear.machine, gear.cable].map((equipment) => filterExercises('', equipment));
+  assert.equal(machines.length, 5);
+  assert.equal(cables.length, 5);
+  assert.deepEqual(filterExercises('lat pulldown', gear.cable).map(({ id }) => id), ['lat_pulldown']);
+  assert.deepEqual(filterExercises('lat pulldown', gear.machine), []);
+  const plan = planFor({ ...defaults, equipment: 'gym', days: 5 });
+  for (const workout of plan) {
+    assert.ok(workout.exercises.some(({ id }) => [gear.machine, gear.cable].includes(exercises[id].equipment)));
+  }
+});
