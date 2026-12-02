@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, CalendarDays, Check, Dumbbell, Flame, History, Search, Target } from 'lucide-react';
-import { CuePanel, dayLabels, ExerciseIcon, exerciseAmount, GoalCard, PageHeading, shortDate, StreakCard, weekRecords } from './dashboard.jsx';
-import { Stage } from './Stage.jsx';
-import { dateFromKey, dateKey, exercises, goalLabels, planFor, streakFor, weekFor } from './training.js';
+import { ArrowRight, CalendarDays, Check, Dumbbell, Flame, History, Target } from 'lucide-react';
+import { dayLabels, GoalCard, PageHeading, shortDate, StreakCard, weekRecords } from './dashboard.jsx';
+import { dateFromKey, dateKey, exercises, goalLabels, planFor, streakFor, weekFor, workoutTitle } from './training.js';
 
 const fields = [
   ['goal', 'Mục tiêu', Object.entries(goalLabels)],
@@ -61,57 +60,6 @@ export function PlanPage({ preferences, save, navigate }) {
   );
 }
 
-const normalize = (value) => value.toLocaleLowerCase('vi').normalize('NFD').replace(/\p{Diacritic}/gu, '').replace(/đ/g, 'd');
-
-export function LibraryPage({ selected, navigate }) {
-  const [group, setGroup] = useState('Tất cả');
-  const [query, setQuery] = useState('');
-  const exercise = exercises[selected];
-
-  if (exercise) {
-    const detail = exercise.seconds ? `${exercise.seconds} giây` : `${exercise.reps} lần${exercise.perSide ? '/bên' : ''}`;
-    return (
-      <>
-        <PageHeading title={exercise.name} description={`${exercise.group} · ${exercise.muscles}`}>
-          <button className="button button-outline" onClick={() => navigate('thu-vien')}><ArrowLeft size={17} /> Về thư viện</button>
-        </PageHeading>
-        <div className="dashboard-grid detail-grid">
-          <Stage key={selected} exerciseId={selected} exercise={exercise} stats={{ primary: detail }} />
-          <CuePanel exercise={exercise} />
-        </div>
-      </>
-    );
-  }
-
-  const filtered = Object.entries(exercises).filter(([, value]) =>
-    (group === 'Tất cả' || group === value.group) &&
-    normalize(`${value.name} ${value.muscles} ${value.equipment}`).includes(normalize(query.trim())),
-  );
-
-  return (
-    <>
-      <PageHeading title="Thư viện bài tập" description="Chọn bài để xem chuyển động 3D và từng bước thực hiện." />
-      <div className="library-tools">
-        <label className="search"><Search size={18} /><input type="search" placeholder="Tìm bài tập hoặc nhóm cơ" aria-label="Tìm bài tập hoặc nhóm cơ" value={query} onChange={(event) => setQuery(event.target.value)} /></label>
-        <div className="filter-group" role="group" aria-label="Nhóm cơ">
-          {['Tất cả', 'Thân dưới', 'Thân trên', 'Cơ lõi'].map((value) => (
-            <button key={value} className="button button-outline filter" aria-pressed={group === value} onClick={() => setGroup(value)}>{value}</button>
-          ))}
-        </div>
-      </div>
-      {filtered.length ? (
-        <div className="library-list">
-          {filtered.map(([id, value]) => (
-            <button className="library-item" key={id} onClick={() => navigate(`thu-vien/${id}`)}>
-              <ExerciseIcon item={value} /><div><strong>{value.name}</strong><span>{value.muscles} · {value.equipment}</span></div><ArrowRight size={18} />
-            </button>
-          ))}
-        </div>
-      ) : <p className="empty-inline" role="status">Chưa tìm thấy bài phù hợp. Thử từ khóa ngắn hơn hoặc chọn nhóm cơ khác.</p>}
-    </>
-  );
-}
-
 export function ProgressPage({ history, now, preferences, navigate }) {
   const { best } = streakFor(history, now);
   const week = weekFor(now);
@@ -144,7 +92,7 @@ export function ProgressPage({ history, now, preferences, navigate }) {
               {[...history].reverse().map((item) => (
                 <li key={item.id}>
                   <span className="exercise-icon"><Check size={19} /></span>
-                  <div><strong>Buổi {item.code} · {item.name}</strong><span>{shortDate.format(dateFromKey(item.date))}</span></div>
+                  <div><strong>{workoutTitle(item)}</strong><span>{shortDate.format(dateFromKey(item.date))}</span></div>
                   <span><Dumbbell size={15} /> {item.sets} hiệp</span>
                 </li>
               ))}

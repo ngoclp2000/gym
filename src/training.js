@@ -1,104 +1,5 @@
-export const exercises = {
-  goblet: {
-    name: 'Squat với tạ đơn', group: 'Thân dưới', muscles: 'Đùi trước, mông', equipment: 'Tạ đơn',
-    load: 'single', reps: 12, icon: 'Dumbbell',
-    cues: [
-      'Giữ tạ sát ngực, hai chân rộng bằng vai.',
-      'Hạ hông chậm, giữ gót chân chạm sàn.',
-      'Đẩy qua cả bàn chân để đứng lên.',
-    ],
-  },
-  squat: {
-    name: 'Squat không tạ', group: 'Thân dưới', muscles: 'Đùi trước, mông', equipment: 'Không dụng cụ',
-    reps: 12, icon: 'Footprints',
-    cues: [
-      'Đứng rộng bằng vai, mũi chân hơi hướng ra ngoài.',
-      'Hạ hông, hướng đầu gối theo hướng mũi chân.',
-      'Đẩy qua cả bàn chân để đứng dậy.',
-    ],
-  },
-  deadlift: {
-    name: 'Romanian deadlift', group: 'Thân dưới', muscles: 'Đùi sau, mông', equipment: 'Tạ đơn',
-    load: 'pair', reps: 10, icon: 'Dumbbell',
-    cues: [
-      'Cầm tạ trước đùi và hơi chùng gối.',
-      'Đẩy hông ra sau, giữ tạ sát chân khi hạ xuống.',
-      'Dừng khi đùi sau căng, rồi đẩy hông về trước để đứng thẳng.',
-    ],
-  },
-  hinge: {
-    name: 'Gập hông', group: 'Thân dưới', muscles: 'Đùi sau, mông', equipment: 'Không dụng cụ',
-    reps: 12, icon: 'Footprints',
-    cues: [
-      'Đứng rộng bằng hông, đầu gối hơi chùng.',
-      'Đẩy hông ra sau và giữ lưng ở tư thế trung tính.',
-      'Siết mông để đưa hông về vị trí đứng.',
-    ],
-  },
-  lunge: {
-    name: 'Chùng chân lùi', group: 'Thân dưới', muscles: 'Mông, đùi trước', equipment: 'Không dụng cụ',
-    reps: 10, perSide: true, icon: 'Footprints',
-    cues: [
-      'Bước một chân về sau, giữ hai chân cách nhau ngang hông.',
-      'Hạ gối sau về phía sàn và giữ gót chân trước chạm sàn.',
-      'Ấn chân trước xuống sàn để quay về. Đổi bên sau một lượt.',
-    ],
-  },
-  bridge: {
-    name: 'Nâng hông', group: 'Thân dưới', muscles: 'Mông, đùi sau', equipment: 'Không dụng cụ',
-    reps: 12, icon: 'Activity',
-    cues: [
-      'Nằm ngửa, co gối, hai bàn chân đặt trên sàn.',
-      'Siết mông để nâng hông đến khi vai, hông và gối thẳng hàng.',
-      'Hạ hông chậm về sàn.',
-    ],
-  },
-  pushup: {
-    name: 'Chống đẩy gối', group: 'Thân trên', muscles: 'Ngực, tay sau', equipment: 'Không dụng cụ',
-    reps: 8, icon: 'Activity',
-    cues: [
-      'Chống tay hơi rộng hơn vai, đặt gối lên sàn.',
-      'Giữ vai, hông và gối thành một đường khi hạ ngực.',
-      'Đẩy sàn ra xa để đưa tay về vị trí duỗi.',
-    ],
-  },
-  row: {
-    name: 'Kéo tạ gập người', group: 'Thân trên', muscles: 'Lưng giữa, tay trước', equipment: 'Tạ đơn',
-    load: 'pair', reps: 10, icon: 'Dumbbell',
-    cues: [
-      'Gập từ hông, hơi chùng gối và để tạ dưới vai.',
-      'Kéo khuỷu tay về phía hông, giữ thân người ổn định.',
-      'Hạ tạ có kiểm soát đến khi tay duỗi.',
-    ],
-  },
-  press: {
-    name: 'Đẩy tạ qua đầu', group: 'Thân trên', muscles: 'Vai, tay sau', equipment: 'Tạ đơn',
-    load: 'pair', reps: 10, icon: 'Dumbbell',
-    cues: [
-      'Nâng tạ ngang vai, siết bụng và giữ lưng ổn định.',
-      'Đẩy tạ lên trên đến khi cánh tay gần duỗi thẳng.',
-      'Hạ tạ chậm về ngang vai.',
-    ],
-  },
-  deadbug: {
-    name: 'Dead bug', group: 'Cơ lõi', muscles: 'Bụng, cơ lõi', equipment: 'Không dụng cụ',
-    reps: 8, perSide: true, icon: 'Focus',
-    cues: [
-      'Nằm ngửa, đưa tay lên và co hông, gối khoảng 90 độ.',
-      'Duỗi chậm một chân và cánh tay phía đối diện.',
-      'Giữ lưng dưới sát sàn, trở về giữa rồi đổi bên.',
-    ],
-  },
-  plank: {
-    name: 'Plank cẳng tay', group: 'Cơ lõi', muscles: 'Bụng, vai', equipment: 'Không dụng cụ',
-    seconds: 25, icon: 'Focus',
-    cues: [
-      'Tựa lên cẳng tay, đặt khuỷu tay ngay dưới vai.',
-      'Duỗi chân và giữ vai, hông, gót chân trên một đường.',
-      'Giữ bụng chắc và tiếp tục thở đều.',
-    ],
-  },
-};
+import { exercises } from './exercises.js';
+export { exercises } from './exercises.js';
 
 export const defaults = {
   goal: 'muscle', level: 'beginner', equipment: 'dumbbells', days: 3, minutes: 30,
@@ -111,39 +12,64 @@ export const goalLabels = {
 const templates = {
   dumbbells: [
     ['Thân dưới', ['goblet', 'deadlift', 'lunge', 'bridge', 'plank']],
-    ['Thân trên', ['row', 'press', 'pushup', 'deadbug', 'plank']],
-    ['Toàn thân', ['goblet', 'press', 'row', 'deadbug', 'bridge']],
-    ['Thân dưới & cơ lõi', ['deadlift', 'lunge', 'bridge', 'plank', 'deadbug']],
-    ['Thân trên & cơ lõi', ['press', 'row', 'pushup', 'plank', 'deadbug']],
+    ['Thân trên', ['row', 'floor_press', 'press', 'hammer_curl', 'deadbug']],
+    ['Toàn thân', ['goblet', 'front_raise', 'one_arm_row', 'bird_dog', 'bridge']],
+    ['Thân dưới & cơ lõi', ['deadlift', 'forward_lunge', 'single_bridge', 'calf_raise', 'side_plank']],
+    ['Thân trên & cơ lõi', ['press', 'reverse_fly', 'squeeze_press', 'kickback', 'reverse_crunch']],
   ],
   bodyweight: [
     ['Thân dưới', ['squat', 'hinge', 'lunge', 'bridge', 'plank']],
-    ['Thân trên & cơ lõi', ['pushup', 'deadbug', 'plank', 'hinge', 'bridge']],
-    ['Toàn thân', ['squat', 'pushup', 'lunge', 'deadbug', 'bridge']],
-    ['Thân dưới & cơ lõi', ['hinge', 'lunge', 'bridge', 'plank', 'deadbug']],
-    ['Toàn thân', ['pushup', 'squat', 'bridge', 'deadbug', 'plank']],
+    ['Thân trên & cơ lõi', ['pushup', 'prone_w', 'bird_dog', 'plank', 'reverse_crunch']],
+    ['Toàn thân', ['squat', 'full_pushup', 'lateral_lunge', 'deadbug', 'bridge']],
+    ['Thân dưới & cơ lõi', ['hinge', 'split_squat', 'donkey_kick', 'calf_raise', 'side_plank']],
+    ['Toàn thân', ['close_pushup', 'squat', 'single_bridge', 'prone_w', 'mountain_climber']],
   ],
 };
 
 const schedule = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 5], 5: [0, 1, 2, 4, 5] };
 
+export function doseFor(id, preferences) {
+  const { goal, level, minutes } = preferences;
+  const { reps, seconds } = exercises[id];
+  const experienced = level === 'experienced';
+  const sets = minutes === 15 ? 2 : minutes === 45 && experienced ? 4 : 3;
+
+  return seconds ? {
+    id, sets, seconds: seconds + (goal === 'endurance' ? 10 : 0) + (experienced ? 10 : 0),
+  } : {
+    id, sets, reps: Math.max(6, reps + (goal === 'strength' ? -4 : goal === 'endurance' ? 4 : 0) + (experienced ? 2 : 0)),
+  };
+}
+
 export function planFor(preferences) {
-  const { goal, level, equipment, days, minutes } = preferences;
+  const { goal, equipment, days, minutes } = preferences;
   const count = minutes === 15 ? 3 : minutes === 30 ? 4 : 5;
-  const sets = minutes === 15 ? 2 : (minutes === 45 && level === 'experienced' ? 4 : 3);
   const rest = goal === 'strength' ? 75 : goal === 'endurance' ? 30 : 45;
 
   return templates[equipment].slice(0, days).map(([name, ids], index) => ({
     code: 'ABCDE'[index], name, minutes, rest, weekday: schedule[days][index],
-    exercises: ids.slice(0, count).map((id) => {
-      const { reps, seconds } = exercises[id];
-      return {
-        id, sets,
-        reps: reps && Math.max(6, reps + (goal === 'strength' ? -4 : goal === 'endurance' ? 4 : 0) + (level === 'experienced' ? 2 : 0)),
-        seconds: seconds && seconds + (goal === 'endurance' ? 10 : 0) + (level === 'experienced' ? 10 : 0),
-      };
-    }),
+    exercises: ids.slice(0, count).map((id) => doseFor(id, preferences)),
   }));
+}
+
+export function workoutTitle({ code, name }) {
+  return code ? `Buổi ${code} · ${name}` : name;
+}
+
+export function workoutForToday(selection, suggested, day) {
+  if (selection?.date !== day) return suggested;
+  const { rest } = suggested;
+  const items = selection.exercises;
+  const sets = items.reduce((sum, item) => sum + item.sets, 0);
+  const work = items.reduce((sum, item) => {
+    const sides = exercises[item.id].perSide ? 2 : 1;
+    return sum + item.sets * (item.seconds ?? item.reps * 3) * sides;
+  }, 0);
+
+  return {
+    name: 'Buổi tự chọn', rest, exercises: items,
+    minutes: Math.ceil((work + Math.max(0, sets - 1) * rest) / 60),
+  };
 }
 
 export function dateKey(date = new Date()) {

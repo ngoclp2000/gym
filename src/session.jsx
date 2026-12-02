@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock3, Play, SkipForward } from 'lucide-react';
 import { CuePanel, exerciseAmount, PageHeading } from './dashboard.jsx';
 import { Stage } from './Stage.jsx';
-import { exercises, findNextSet } from './training.js';
+import { exercises, findNextSet, workoutTitle } from './training.js';
 
 function useCountdown(deadline) {
   const timeLeft = () => Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
@@ -48,6 +48,7 @@ export function SessionPage({ session, buildSession, changeSession, discard, rec
         ...current,
         done: next,
         holdUntil: 0,
+        holdSide: 0,
         restUntil: findNextSet(workout, next) === -1 ? 0 : Date.now() + workout.rest * 1000,
       };
     });
@@ -70,7 +71,7 @@ export function SessionPage({ session, buildSession, changeSession, discard, rec
   if (index === -1) {
     return (
       <>
-        <PageHeading title="Hoàn tất buổi tập" description={`Buổi ${workout.code} · ${workout.name}`} />
+        <PageHeading title="Hoàn tất buổi tập" description={workoutTitle(workout)} />
         <section className="session-complete">
           <CheckCircle2 size={42} />
           <h2>Đã tập đủ {total} hiệp</h2>
@@ -85,10 +86,11 @@ export function SessionPage({ session, buildSession, changeSession, discard, rec
   const item = workout.exercises[index];
   const exercise = exercises[item.id];
   const startedHold = Boolean(session.holdUntil);
+  const side = exercise.perSide && item.seconds ? (session.holdSide || 0) + 1 : 0;
 
   return (
     <>
-      <PageHeading title={`Đang tập buổi ${workout.code}`} description={`${workout.name} · ${doneCount}/${total} hiệp đã tập`}>
+      <PageHeading title={workout.code ? `Đang tập buổi ${workout.code}` : 'Đang tập buổi tự chọn'} description={`${workout.name} · ${doneCount}/${total} hiệp đã tập`}>
         <button className="button button-outline" onClick={() => navigate('hom-nay')}><ArrowLeft size={17} /> Tập tiếp sau</button>
       </PageHeading>
       <div className="session-progress" role="progressbar" aria-label="Số hiệp đã tập" aria-valuemin={0} aria-valuemax={total} aria-valuenow={doneCount}>
@@ -110,9 +112,11 @@ export function SessionPage({ session, buildSession, changeSession, discard, rec
           ) : (
             <div className="session-actions">
               {item.seconds && !startedHold ? (
-                <button className="button button-orange" onClick={() => changeSession((current) => ({ ...current, holdUntil: Date.now() + item.seconds * 1000 }))}>Bắt đầu giữ {item.seconds} giây <Play size={16} /></button>
+                <button className="button button-orange" onClick={() => changeSession((current) => ({ ...current, holdUntil: Date.now() + item.seconds * 1000 }))}>{side ? `Giữ bên ${side} · ${item.seconds} giây` : `Bắt đầu giữ ${item.seconds} giây`} <Play size={16} /></button>
               ) : hold > 0 ? (
                 <p className="session-timer"><Clock3 size={17} /> Đang giữ <strong aria-label={`${hold} giây còn lại`}>{hold}s</strong></p>
+              ) : side === 1 ? (
+                <button className="button button-orange" onClick={() => changeSession((current) => ({ ...current, holdSide: 1, holdUntil: 0 }))}>Đổi bên <ArrowRight size={17} /></button>
               ) : (
                 <button className="button button-orange" onClick={doneSet}>Ghi hiệp đã tập <Check size={17} /></button>
               )}

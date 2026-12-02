@@ -64,7 +64,7 @@ export function Stage({ exerciseId, exercise, stats, position, action, children 
   }
 
   const canModel = status === 'ready';
-  const hasMotion = exerciseId !== 'plank';
+  const hasMotion = !exercise.static;
 
   return (
     <section className="stage" aria-label={`Mô phỏng 3D · ${exercise.name}`} data-enter>

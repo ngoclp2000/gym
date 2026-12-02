@@ -75,7 +75,7 @@ export function makeAthlete(scene, source, exerciseId, equipment) {
   action.play();
   action.paused = true;
 
-  const weights = Array.from({ length: equipment === 'single' ? 1 : equipment === 'pair' ? 2 : 0 }, makeDumbbell);
+  const weights = Array.from({ length: equipment === 'pair' ? 2 : equipment ? 1 : 0 }, makeDumbbell);
   const hands = weights.length ? ['Left', 'Right'].map((side) => handBones(actor, side)) : [];
   weights.forEach((weight) => scene.add(weight));
 
@@ -92,7 +92,12 @@ export function makeAthlete(scene, source, exerciseId, equipment) {
       weights[0].position.addVectors(left.center, right.center).multiplyScalar(.5);
       // Both palms support the upper plate while the lower plate hangs under the grip.
       weights[0].position.y -= .065;
-    } else if (equipment === 'pair') {
+    } else if (equipment === 'two-hands') {
+      const [left, right] = hands.map(gripOf);
+      const [weight] = weights;
+      weight.position.addVectors(left.center, right.center).multiplyScalar(.5);
+      weight.quaternion.setFromUnitVectors(yAxis, left.axis.subVectors(left.center, right.center).normalize());
+    } else if (weights.length) {
       weights.forEach((weight, index) => {
         const hand = gripOf(hands[index]);
         weight.position.copy(hand.center);
@@ -142,7 +147,29 @@ function makeMat(center) {
   return mat;
 }
 
-export function addStage(scene, matCenter) {
+function addSupport(scene, equipment) {
+  if (equipment !== 'bench' && equipment !== 'wall') return;
+  const frame = new THREE.MeshStandardMaterial({ color: '#44342e', roughness: .86 });
+  function box(width, height, depth, x, y, z, material = frame) {
+    const object = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), material);
+    object.position.set(x, y, z);
+    scene.add(object);
+  }
+
+  if (equipment === 'wall') {
+    box(1.16, 1.83, .075, 0, .916, -.418, new THREE.MeshStandardMaterial({ color: '#6b5045', roughness: .94 }));
+    return;
+  }
+
+  const pad = new THREE.MeshStandardMaterial({ color: '#766056', roughness: .94 });
+  box(.65, .07, .52, 0, .47, .995, pad);
+  box(.52, .042, .41, 0, .42, .995);
+  for (const x of [-.23, .23]) {
+    for (const z of [.83, 1.15]) box(.055, .401, .055, x, .204, z);
+  }
+}
+
+export function addStage(scene, matCenter, equipment) {
   const ambient = new THREE.HemisphereLight('#f5e8df', '#68514d', 1.45);
   const key = new THREE.DirectionalLight('#fff0de', 2.36);
   key.position.set(2.1, 4, 3.7);
@@ -169,6 +196,8 @@ export function addStage(scene, matCenter) {
       new THREE.LineBasicMaterial({ color: '#e2916c', transparent: true, opacity: .36 }),
     ));
   }
+
+  addSupport(scene, equipment);
 
   const size = 64;
   const pixels = new Uint8Array(size * size * 4);

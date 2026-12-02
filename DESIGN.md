@@ -11,3 +11,7 @@ Be Vietnam Pro dùng cho giao diện. Barlow Condensed 700 dùng cho tên độn
 ## Thao tác
 
 Ở màn hình lớn, thanh điều hướng nằm bên trái và các mốc tiến độ nằm bên cạnh bài tập. Dưới 570 px, điều hướng chuyển xuống đáy và mô hình nằm phía trên tên bài. Dùng nút đổi góc hoặc đặt lại để thao tác với mô hình bằng bàn phím. Ảnh tư thế trong `public/posters/` do app tự kết xuất từ mô hình Three.js.
+
+## Thư viện và buổi hôm nay
+
+Bộ lọc cho biết số kết quả theo nhóm cơ. Thẻ dùng ảnh kết xuất từ mô phỏng để nhận ra động tác. Tên bài mở hướng dẫn, còn nút dấu cộng thêm vào hôm nay. Bảng chọn đặt cạnh danh mục ở màn hình rộng và đặt trước bộ lọc trên điện thoại, nơi người tập có thể chỉnh số hiệp hoặc thứ tự mà không rời màn hình.

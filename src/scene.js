@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { addStage, loadTrainer, makeAthlete } from './model.js';
 
 const defaultView = { angle: .78, elevation: .14, y: .858, z: 0, height: 2.02, width: 1.77, phase: .32 };
+const floorView = { angle: 1.12, elevation: .26, y: .45, z: .04, height: 1.62, width: 2.43, mat: .06, phase: .43 };
+const raisedView = { y: 1.08, height: 2.36, phase: .50 };
 const exerciseViews = {
   deadlift: { angle: 1.01 },
   hinge: { angle: 1.01 },
@@ -11,7 +13,41 @@ const exerciseViews = {
   row: { angle: 1.05, y: .82, phase: .50 },
   press: { y: 1.10, height: 2.38, phase: .50 },
   deadbug: { angle: -.96, elevation: .40, y: .42, z: -.05, height: 1.65, width: 2.62, mat: -.06, phase: .23 },
-  plank: { angle: 1.20, elevation: .21, y: .43, z: .45, height: 1.52, width: 2.46, mat: .45, phase: 0 },
+  plank: { ...floorView, angle: 1.20, elevation: .21, y: .43, z: .45, height: 1.52, width: 2.46, mat: .45, phase: 0 },
+  full_pushup: { ...floorView, z: .39, mat: .39, phase: .25 },
+  incline_pushup: { ...floorView, y: .68, z: .41, mat: .40, height: 1.92, width: 2.63 },
+  floor_press: { ...floorView, angle: .91, phase: .34 },
+  floor_fly: { ...floorView, angle: .51, elevation: .46, phase: .43 },
+  squeeze_press: { ...floorView, angle: .83, phase: .29 },
+  one_arm_row: { angle: 1.04, y: .80, phase: .49 },
+  reverse_fly: { angle: .72, y: .80, phase: .49 },
+  pullover: { ...floorView, angle: -1.16, elevation: .29, z: -.18, width: 2.67, mat: -.13 },
+  prone_w: { ...floorView, angle: .96, elevation: .43, z: -.20, mat: -.19, phase: .50 },
+  shrug: { angle: .62, phase: .42 },
+  lateral_raise: { angle: .27, phase: .49, width: 1.96 },
+  front_raise: { angle: .98, phase: .49 },
+  arnold_press: raisedView,
+  pike_pushup: { ...floorView, angle: 1.13, y: .50 },
+  curl: { angle: .85, phase: .45 },
+  hammer_curl: { angle: .85, phase: .45 },
+  kickback: { angle: 1.10, y: .80, phase: .49 },
+  overhead_extension: { ...raisedView, angle: .98, phase: .29 },
+  lying_extension: { ...floorView, angle: -1.13 },
+  close_pushup: { ...floorView, z: .39, mat: .39, phase: .25 },
+  forward_lunge: { angle: -.99, z: .24, phase: .249 },
+  split_squat: { angle: -.99, z: -.22, phase: .48 },
+  lateral_lunge: { angle: .65, phase: .25, width: 2.28 },
+  calf_raise: { angle: 1.11, y: .94, height: 2.13, phase: .50 },
+  wall_sit: { angle: 1.08, z: -.08, y: .81, phase: 0 },
+  single_bridge: { ...floorView, z: -.04, mat: -.06 },
+  side_leg_raise: { ...floorView, angle: -1.20, elevation: .25, phase: .50 },
+  donkey_kick: { ...floorView, angle: -1.17, phase: .50 },
+  single_rdl: { angle: -.99, z: -.12, phase: .49, width: 2.12 },
+  side_plank: { ...floorView, angle: 1.06, elevation: .22, phase: 0 },
+  bird_dog: { ...floorView, angle: -1.13, width: 2.68, phase: .24 },
+  crunch: { ...floorView, angle: 1.17, z: -.04, mat: -.06, phase: .49 },
+  reverse_crunch: { ...floorView, angle: -1.15, z: -.06, mat: -.06, phase: .49 },
+  mountain_climber: { ...floorView, angle: .99, z: .38, mat: .39, phase: .24 },
 };
 
 export async function createScene(canvas, exerciseId, exercise, onFailure, onPhase = () => {}) {
@@ -26,7 +62,7 @@ export async function createScene(canvas, exerciseId, exercise, onFailure, onPha
   const camera = new THREE.OrthographicCamera();
   const athlete = makeAthlete(scene, source, exerciseId, exercise.load);
   const framing = { ...defaultView, ...exerciseViews[exerciseId] };
-  addStage(scene, framing.mat);
+  addStage(scene, framing.mat, exercise.gear);
 
   let playing = false;
   let speed = 1;
@@ -93,7 +129,7 @@ export async function createScene(canvas, exerciseId, exercise, onFailure, onPha
     playing = next;
     previousTime = 0;
     cancelAnimationFrame(frame);
-    if (next && !lost && exerciseId !== 'plank') frame = requestAnimationFrame(tick);
+    if (next && !lost && !exercise.static) frame = requestAnimationFrame(tick);
   }
 
   function setView(view) {

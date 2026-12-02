@@ -2,6 +2,7 @@
 import { writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { exerciseClips } from './extra-clips.mjs';
 
 const [assets, output] = process.argv.slice(2);
 if (!assets || !output) throw new Error('Usage: tsx generate.mjs <Ara assets directory> <output.glb>');
@@ -9,7 +10,7 @@ if (!assets || !output) throw new Error('Usage: tsx generate.mjs <Ara assets dir
 const upstream = (path) => import(pathToFileURL(resolve(path)).href);
 const [
   { nodeLibrary }, { buildHuman, textureFiles }, { DEFAULT_PARAMS }, { Animator },
-  { FISTS, fingers, fist, side, track }, { mirrorSample }, { squat, plank }, { exportGLB },
+  { FISTS, fingers, fist, side, track }, { mirrorSample }, { squat, plank, pushUp, dumbbellCurl }, { exportGLB },
 ] = await Promise.all([
   upstream('scripts/node-assets.ts'), upstream('src/core/human.ts'), upstream('src/core/params.ts'),
   upstream('src/core/anim/evaluate.ts'), upstream('src/core/anim/clips/helpers.ts'),
@@ -69,9 +70,9 @@ function hipHinge(depth, grip) {
   return sample;
 }
 
-function reverseLunge(phase) {
-  const step = track([0, .2, .48, .61, .81, 1], [0, 1, 1, 1, 1, 0])(phase);
-  const depth = track([0, .21, .48, .58, .80, 1], [0, 0, 1, 1, 0, 0])(phase);
+function reverseLunge(phase, variation) {
+  const step = variation === 'split' ? 1 : track([0, .2, .48, .61, .81, 1], [0, 1, 1, 1, 1, 0])(phase);
+  const depth = variation === 'split' ? phase : track([0, .21, .48, .58, .80, 1], [0, 0, 1, 1, 0, 0])(phase);
   const front = 48 * depth;
   const frontKnee = -78 * depth;
   const back = -28 * step + 11 * depth;
@@ -83,13 +84,19 @@ function reverseLunge(phase) {
   side(bones, 'ToeBase', [0, 0, 0], [43 * step + 17 * depth, 0, 0]);
   fingers(bones, 15);
 
-  return {
+  const sample = {
     bones,
     root: { ground: true, z: -.13 * step - .14 * depth, lift: -.15 * depth },
     plant: { Left: 1 },
     feet: { Right: { pos: [-.15, .17, -.74], pole: [.08, .45, 1], weight: step } },
     ik: hands(hand([.19, -.44, .015], [.8, -.1, -.55], [-.25, -.42, 1], [-1, 0, .15])),
   };
+  if (variation === 'forward') {
+    sample.root.z += .72 * step;
+    sample.plant = { Right: 1 };
+    sample.feet = { Left: { pos: [.16, .104, .71], pole: [.10, .16, 1], weight: step } };
+  }
+  return sample;
 }
 
 function bridge(depth) {
@@ -185,6 +192,10 @@ const exercises = [
   clip('press', 3.5, (p) => press(bounce(p))),
   clip('deadbug', 7.0, (p) => alternating(deadbug, p)),
   clip('plank', 4, (p) => plank.sample(p * plank.duration)),
+  ...exerciseClips({
+    clip, bounce, alternating, track, mix, side, both, hand, hands, FISTS, fingers, fist,
+    planted, pushUp, dumbbellCurl, bridge, reverseLunge, hipHinge, row, press,
+  }),
 ];
 
 const library = await nodeLibrary(resolve(assets));

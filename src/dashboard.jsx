@@ -1,8 +1,8 @@
 import {
   Activity, ArrowRight, ArrowUpRight, CalendarDays, Check, ChevronRight, Clock3,
-  Dumbbell, Flame, Focus, Footprints, Lightbulb, SlidersHorizontal, Target,
+  Dumbbell, Flame, Focus, Footprints, Lightbulb, ListPlus, SlidersHorizontal, Target,
 } from 'lucide-react';
-import { dateKey, exercises, goalLabels, streakFor, weekFor } from './training.js';
+import { dateKey, exercises, goalLabels, streakFor, weekFor, workoutTitle } from './training.js';
 import { Stage } from './Stage.jsx';
 
 const icons = { Activity, Dumbbell, Focus, Footprints };
@@ -11,7 +11,7 @@ export const longDate = new Intl.DateTimeFormat('vi-VN', { weekday: 'long', day:
 export const shortDate = new Intl.DateTimeFormat('vi-VN', { day: 'numeric', month: 'long' });
 
 export function exerciseAmount(item) {
-  if (item.seconds) return `${item.seconds} giây`;
+  if (item.seconds) return `${item.seconds} giây${exercises[item.id].perSide ? '/bên' : ''}`;
   return `${item.reps} lần${exercises[item.id].perSide ? '/bên' : ''}`;
 }
 
@@ -40,6 +40,11 @@ export function CuePanel({ exercise }) {
       <ol>
         {exercise.cues.map((cue, i) => <li key={cue}><span aria-hidden="true">{i + 1}</span><p>{cue}</p></li>)}
       </ol>
+      {exercise.source && (
+        <a className="cue-source" href={exercise.source.url} target="_blank" rel="noreferrer">
+          {exercise.related ? 'Kỹ thuật liên quan' : 'Nguồn kỹ thuật'} · {exercise.source.label} <ArrowUpRight size={14} />
+        </a>
+      )}
     </section>
   );
 }
@@ -94,29 +99,38 @@ export function GoalCard({ history, now, preferences, navigate }) {
 
 export function Dashboard({ preferences, workout, history, now, index, select, navigate, start, active }) {
   const item = workout.exercises[index] || workout.exercises[0];
-  const exercise = exercises[item.id];
+  const exercise = item && exercises[item.id];
 
   return (
     <>
-      <PageHeading title="Buổi tập hôm nay" description={`Buổi ${workout.code} · ${workout.name} · ${goalLabels[preferences.goal]}`}>
-        <button className="button button-outline" onClick={() => navigate('lo-trinh')}><SlidersHorizontal size={17} /> Cá nhân hóa</button>
+      <PageHeading title="Buổi tập hôm nay" description={`${workoutTitle(workout)} · ${goalLabels[preferences.goal]}`}>
+        <div className="page-actions">
+          <button className="button button-outline" onClick={() => navigate('lo-trinh')}><SlidersHorizontal size={17} /> Cá nhân hóa</button>
+          <button className="button button-solid" onClick={() => navigate('chon-bai')}><ListPlus size={18} /> Chọn bài hôm nay</button>
+        </div>
       </PageHeading>
 
       <div className="dashboard-grid">
-        <Stage
+        {exercise ? <Stage
           key={item.id}
           exerciseId={item.id}
           exercise={exercise}
-          stats={{ primary: `${item.sets} hiệp × ${exerciseAmount(item)}`, secondary: `${workout.minutes} phút/buổi` }}
+          stats={{ primary: `${item.sets} hiệp × ${exerciseAmount(item)}`, secondary: workout.code ? `${workout.minutes} phút/buổi` : `Khoảng ${workout.minutes} phút` }}
           position={`${String(index + 1).padStart(2, '0')} / ${String(workout.exercises.length).padStart(2, '0')}`}
           action={{ label: active ? 'Tiếp tục buổi tập' : 'Bắt đầu buổi tập', onClick: start }}
-        />
+        /> : (
+          <section className="today-empty">
+            <ListPlus size={30} /><h2>Buổi hôm nay chưa có bài tập</h2>
+            <p>Chọn theo nhóm cơ hoặc tìm tên bài để lên buổi tập.</p>
+            <button className="button button-solid" onClick={() => navigate('chon-bai')}>Chọn bài tập <ArrowRight size={17} /></button>
+          </section>
+        )}
         <aside className="overview-rail" aria-label="Tiến độ của bạn">
           <StreakCard history={history} now={now} />
           <GoalCard history={history} now={now} preferences={preferences} navigate={navigate} />
         </aside>
 
-        <section className="workout-list" aria-labelledby="workout-heading">
+        {exercise && <section className="workout-list" aria-labelledby="workout-heading">
           <header className="section-heading">
             <div><h2 id="workout-heading">Bài tập trong buổi</h2><p>{workout.exercises.length} bài <span>·</span> Nghỉ {workout.rest} giây giữa hiệp</p></div>
             <button className="quiet-link" onClick={() => navigate('thu-vien')}>Thư viện bài tập <ArrowRight size={16} /></button>
@@ -135,8 +149,8 @@ export function Dashboard({ preferences, workout, history, now, index, select, n
               );
             })}
           </div>
-        </section>
-        <CuePanel exercise={exercise} />
+        </section>}
+        {exercise && <CuePanel exercise={exercise} />}
       </div>
     </>
   );

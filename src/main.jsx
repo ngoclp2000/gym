@@ -15,12 +15,13 @@ import '@fontsource/barlow-condensed/latin-700.css';
 import '@fontsource/barlow-condensed/vietnamese-700.css';
 import './style.css';
 import { Dashboard, longDate } from './dashboard.jsx';
-import { LibraryPage, PlanPage, ProgressPage } from './pages.jsx';
+import { PlanPage, ProgressPage } from './pages.jsx';
+import { DailyPage, LibraryPage } from './library.jsx';
 import { SessionPage } from './session.jsx';
-import { dateKey, defaults, findNextSet, goalLabels, planFor, recommendedWorkout } from './training.js';
+import { dateKey, defaults, doseFor, findNextSet, goalLabels, planFor, recommendedWorkout, workoutForToday } from './training.js';
 
 const storageKey = 'nhip-workout-v1';
-const defaultData = { preferences: defaults, history: [], session: null };
+const defaultData = { preferences: defaults, history: [], session: null, today: null };
 const navigation = [
   ['hom-nay', 'Hôm nay', House],
   ['lo-trinh', 'Lộ trình', Layers3],
@@ -51,9 +52,12 @@ function App() {
   const stageAnchor = useRef(null);
   const main = useRef(null);
   const previousRoute = useRef(route);
-  const { preferences, history, session } = data;
+  const { preferences, history, session, today } = data;
+  const day = dateKey(now);
   const plan = planFor(preferences);
-  const workout = session?.workout || recommendedWorkout(plan, history, now);
+  const suggested = recommendedWorkout(plan, history, now);
+  const daily = workoutForToday(today, suggested, day);
+  const workout = session?.workout || daily;
   const [page, exerciseId] = route.split('/');
   const currentPage = navigation.find(([id]) => id === page) || navigation[0];
 
@@ -112,12 +116,16 @@ function App() {
   }
 
   function start() {
+    if (!session && !workout.exercises.length) {
+      navigate('chon-bai');
+      return;
+    }
     const id = typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36);
     setData((current) => {
       if (current.session) return current;
       return {
         ...current,
-        session: { id, workout, done: workout.exercises.map(() => 0), restUntil: 0, holdUntil: 0 },
+        session: { id, workout, done: workout.exercises.map(() => 0), restUntil: 0, holdUntil: 0, holdSide: 0 },
       };
     });
     navigate('buoi-tap');
@@ -153,6 +161,22 @@ function App() {
     navigate('tien-do');
   }
 
+  function editToday(change) {
+    setData((current) => {
+      if (!change) return { ...current, today: null };
+      const livePlan = planFor(current.preferences);
+      const fallback = recommendedWorkout(livePlan, current.history, now);
+      const items = workoutForToday(current.today, fallback, day).exercises;
+      const next = change(items, current.preferences);
+      return next === items ? current : { ...current, today: { date: day, exercises: next } };
+    });
+    setSelected(0);
+  }
+
+  function addExercise(id) {
+    editToday((items, preferences) => items.some((item) => item.id === id) ? items : [...items, doseFor(id, preferences)]);
+  }
+
   function save(next) {
     setData((current) => ({ ...current, preferences: next }));
     setSelected(0);
@@ -185,17 +209,18 @@ function App() {
         </aside>
         <div className="main-shell">
           <header className="topbar">
-            <div className="breadcrumb"><span>Phòng tập</span><span>/</span><strong>{page === 'buoi-tap' ? 'Đang tập' : currentPage[1]}</strong></div>
+            <div className="breadcrumb"><span>Phòng tập</span><span>/</span><strong>{page === 'buoi-tap' ? 'Đang tập' : page === 'chon-bai' ? 'Chọn bài hôm nay' : currentPage[1]}</strong></div>
             <time dateTime={dateKey(now)}><CalendarDays size={16} /> <span>{longDate.format(now)}</span></time>
           </header>
           <main id="main-content" tabIndex="-1" ref={main} className="main-content">
             {storageFailed && <p className="app-notice" role="status">Trình duyệt đang chặn lưu dữ liệu. Tiến độ có thể mất khi đóng trang.</p>}
             {notice && <p className="app-notice" role="status">{notice}</p>}
             {page === 'lo-trinh' ? <PlanPage preferences={preferences} save={save} navigate={navigate} /> :
-              page === 'thu-vien' ? <LibraryPage selected={exerciseId} navigate={navigate} /> :
+              page === 'thu-vien' ? <LibraryPage selected={exerciseId} daily={daily} addExercise={addExercise} navigate={navigate} /> :
+              page === 'chon-bai' ? <DailyPage selected={exerciseId} daily={daily} now={now} custom={today?.date === day} active={Boolean(session)} edit={editToday} addExercise={addExercise} navigate={navigate} /> :
               page === 'tien-do' ? <ProgressPage history={history} now={now} preferences={preferences} navigate={navigate} /> :
               page === 'buoi-tap' ? <SessionPage session={session} buildSession={start} changeSession={changeSession} discard={discard} record={record} navigate={navigate} /> :
-              <div ref={stageAnchor}><Dashboard preferences={preferences} workout={workout} history={history} now={now} index={Math.min(selected, workout.exercises.length - 1)} select={select} navigate={navigate} start={start} active={Boolean(session)} /></div>}
+              <div ref={stageAnchor}><Dashboard preferences={preferences} workout={workout} history={history} now={now} index={Math.max(0, Math.min(selected, workout.exercises.length - 1))} select={select} navigate={navigate} start={start} active={Boolean(session)} /></div>}
           </main>
         </div>
       </div>
