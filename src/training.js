@@ -1,7 +1,7 @@
 export const exercises = {
   goblet: {
     name: 'Squat với tạ đơn', group: 'Thân dưới', muscles: 'Đùi trước, mông', equipment: 'Tạ đơn',
-    motion: 'squat', load: 'single', reps: 12, icon: 'Dumbbell',
+    load: 'single', reps: 12, icon: 'Dumbbell',
     cues: [
       'Giữ tạ sát ngực, hai chân rộng bằng vai.',
       'Hạ hông chậm, giữ gót chân chạm sàn.',
@@ -10,7 +10,7 @@ export const exercises = {
   },
   squat: {
     name: 'Squat không tạ', group: 'Thân dưới', muscles: 'Đùi trước, mông', equipment: 'Không dụng cụ',
-    motion: 'squat', reps: 12, icon: 'Footprints',
+    reps: 12, icon: 'Footprints',
     cues: [
       'Đứng rộng bằng vai, mũi chân hơi hướng ra ngoài.',
       'Hạ hông, hướng đầu gối theo hướng mũi chân.',
@@ -19,7 +19,7 @@ export const exercises = {
   },
   deadlift: {
     name: 'Romanian deadlift', group: 'Thân dưới', muscles: 'Đùi sau, mông', equipment: 'Tạ đơn',
-    motion: 'hinge', load: 'pair', reps: 10, icon: 'Dumbbell',
+    load: 'pair', reps: 10, icon: 'Dumbbell',
     cues: [
       'Cầm tạ trước đùi và hơi chùng gối.',
       'Đẩy hông ra sau, giữ tạ sát chân khi hạ xuống.',
@@ -28,7 +28,7 @@ export const exercises = {
   },
   hinge: {
     name: 'Gập hông', group: 'Thân dưới', muscles: 'Đùi sau, mông', equipment: 'Không dụng cụ',
-    motion: 'hinge', reps: 12, icon: 'Footprints',
+    reps: 12, icon: 'Footprints',
     cues: [
       'Đứng rộng bằng hông, đầu gối hơi chùng.',
       'Đẩy hông ra sau và giữ lưng ở tư thế trung tính.',
@@ -37,7 +37,7 @@ export const exercises = {
   },
   lunge: {
     name: 'Chùng chân lùi', group: 'Thân dưới', muscles: 'Mông, đùi trước', equipment: 'Không dụng cụ',
-    motion: 'lunge', reps: 10, perSide: true, icon: 'Footprints',
+    reps: 10, perSide: true, icon: 'Footprints',
     cues: [
       'Bước một chân về sau, giữ hai chân cách nhau ngang hông.',
       'Hạ gối sau về phía sàn và giữ gót chân trước chạm sàn.',
@@ -46,7 +46,7 @@ export const exercises = {
   },
   bridge: {
     name: 'Nâng hông', group: 'Thân dưới', muscles: 'Mông, đùi sau', equipment: 'Không dụng cụ',
-    motion: 'bridge', reps: 12, icon: 'Activity',
+    reps: 12, icon: 'Activity',
     cues: [
       'Nằm ngửa, co gối, hai bàn chân đặt trên sàn.',
       'Siết mông để nâng hông đến khi vai, hông và gối thẳng hàng.',
@@ -55,7 +55,7 @@ export const exercises = {
   },
   pushup: {
     name: 'Chống đẩy gối', group: 'Thân trên', muscles: 'Ngực, tay sau', equipment: 'Không dụng cụ',
-    motion: 'pushup', reps: 8, icon: 'Activity',
+    reps: 8, icon: 'Activity',
     cues: [
       'Chống tay hơi rộng hơn vai, đặt gối lên sàn.',
       'Giữ vai, hông và gối thành một đường khi hạ ngực.',
@@ -64,7 +64,7 @@ export const exercises = {
   },
   row: {
     name: 'Kéo tạ gập người', group: 'Thân trên', muscles: 'Lưng giữa, tay trước', equipment: 'Tạ đơn',
-    motion: 'row', load: 'pair', reps: 10, icon: 'Dumbbell',
+    load: 'pair', reps: 10, icon: 'Dumbbell',
     cues: [
       'Gập từ hông, hơi chùng gối và để tạ dưới vai.',
       'Kéo khuỷu tay về phía hông, giữ thân người ổn định.',
@@ -73,7 +73,7 @@ export const exercises = {
   },
   press: {
     name: 'Đẩy tạ qua đầu', group: 'Thân trên', muscles: 'Vai, tay sau', equipment: 'Tạ đơn',
-    motion: 'press', load: 'pair', reps: 10, icon: 'Dumbbell',
+    load: 'pair', reps: 10, icon: 'Dumbbell',
     cues: [
       'Nâng tạ ngang vai, siết bụng và giữ lưng ổn định.',
       'Đẩy tạ lên trên đến khi cánh tay gần duỗi thẳng.',
@@ -82,7 +82,7 @@ export const exercises = {
   },
   deadbug: {
     name: 'Dead bug', group: 'Cơ lõi', muscles: 'Bụng, cơ lõi', equipment: 'Không dụng cụ',
-    motion: 'deadbug', reps: 8, perSide: true, icon: 'Focus',
+    reps: 8, perSide: true, icon: 'Focus',
     cues: [
       'Nằm ngửa, đưa tay lên và co hông, gối khoảng 90 độ.',
       'Duỗi chậm một chân và cánh tay phía đối diện.',
@@ -91,7 +91,7 @@ export const exercises = {
   },
   plank: {
     name: 'Plank cẳng tay', group: 'Cơ lõi', muscles: 'Bụng, vai', equipment: 'Không dụng cụ',
-    motion: 'plank', seconds: 25, icon: 'Focus',
+    seconds: 25, icon: 'Focus',
     cues: [
       'Tựa lên cẳng tay, đặt khuỷu tay ngay dưới vai.',
       'Duỗi chân và giữ vai, hông, gót chân trên một đường.',

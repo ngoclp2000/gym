@@ -3,6 +3,7 @@ import { ArrowUpRight, Box, Clock3, Dumbbell, Move3d, Pause, Play, RotateCcw, Sc
 
 export function Stage({ exerciseId, exercise, stats, position, action, children }) {
   const canvas = useRef(null);
+  const slider = useRef(null);
   const scene = useRef(null);
   const [status, setStatus] = useState('loading');
   const [playing, setPlaying] = useState(false);
@@ -11,10 +12,25 @@ export function Stage({ exerciseId, exercise, stats, position, action, children 
 
   useEffect(() => {
     let disposed = false;
-    import('./scene.js').then(({ createScene }) => {
+    import('./scene.js').then(async ({ createScene }) => {
       if (disposed) return;
-      scene.current = createScene(canvas.current, exercise, (lost) => setStatus(lost ? 'unavailable' : 'ready'));
-      setStatus(scene.current.available ? 'ready' : 'unavailable');
+      const model = await createScene(
+        canvas.current,
+        exerciseId,
+        exercise,
+        (lost) => { if (!disposed) setStatus(lost ? 'unavailable' : 'ready'); },
+        (phase) => {
+          if (!slider.current) return;
+          slider.current.value = Math.round(phase * 1000);
+          slider.current.style.setProperty('--phase', `${phase * 100}%`);
+        },
+      );
+      if (disposed) {
+        model?.dispose();
+        return;
+      }
+      scene.current = model;
+      setStatus(model?.available ? 'ready' : 'unavailable');
     }).catch(() => {
       if (!disposed) setStatus('unavailable');
     });
@@ -24,7 +40,7 @@ export function Stage({ exerciseId, exercise, stats, position, action, children 
       scene.current?.dispose();
       scene.current = null;
     };
-  }, [exercise]);
+  }, [exerciseId, exercise]);
 
   function togglePlay() {
     scene.current?.play(!playing);
@@ -41,8 +57,14 @@ export function Stage({ exerciseId, exercise, stats, position, action, children 
     setSlow(!slow);
   }
 
+  function seek(event) {
+    scene.current?.play(false);
+    setPlaying(false);
+    scene.current?.setPhase(event.target.valueAsNumber / 1000);
+  }
+
   const canModel = status === 'ready';
-  const hasMotion = exercise.motion !== 'plank';
+  const hasMotion = exerciseId !== 'plank';
 
   return (
     <section className="stage" aria-label={`Mô phỏng 3D · ${exercise.name}`} data-enter>
@@ -57,7 +79,7 @@ export function Stage({ exerciseId, exercise, stats, position, action, children 
         <canvas ref={canvas} role="img" aria-label={`Hình 3D minh họa ${exercise.name}`} />
         {status !== 'ready' && (
           <p className="stage-placeholder" role="status">
-            {status === 'loading' ? 'Đang tải mô hình…' : 'Đang xem ảnh tư thế. Mô phỏng 3D không khả dụng.'}
+            {status === 'loading' ? 'Đang tải mô hình…' : 'Ảnh tư thế · 3D chưa khả dụng'}
           </p>
         )}
       </div>
@@ -82,6 +104,10 @@ export function Stage({ exerciseId, exercise, stats, position, action, children 
           <button type="button" onClick={() => { scene.current?.reset(); setView('angled'); }} disabled={!canModel} aria-label="Đặt lại góc nhìn và tư thế" title="Đặt lại góc nhìn"><RotateCcw size={15} /></button>
           {hasMotion && <button type="button" onClick={changeSpeed} disabled={!canModel} aria-label={slow ? 'Chạy ở tốc độ thường' : 'Chạy chậm một nửa'} aria-pressed={slow}>{slow ? '0.5×' : '1×'}</button>}
         </div>
+        {hasMotion && (
+          <input ref={slider} className="stage-timeline" type="range" min="0" max="1000" defaultValue="0"
+            onChange={seek} disabled={!canModel} aria-label="Tua qua động tác" title="Tua qua động tác" />
+        )}
         {canModel && <span className="stage-hint"><Move3d size={15} /> Kéo để xoay</span>}
       </footer>
     </section>

@@ -2,7 +2,7 @@
 
 ## Màn hình tập
 
-Màn hình chính gồm điều hướng, buổi tập, tiến độ tuần và danh sách động tác. Trình mô phỏng dùng nền nâu đậm và mô hình màu đồng. Các đường ngắm mảnh giúp xác định vùng có thể kéo để xoay. Mô hình đứng yên khi mở trang và bắt đầu chuyển động khi người tập bấm phát. Động tác tĩnh như plank chỉ cần các nút đổi góc.
+Màn hình chính gồm điều hướng, buổi tập, tiến độ tuần và danh sách động tác. Trình mô phỏng dùng nền nâu đậm, ánh sáng ấm và nhân vật mặc áo tập sáng để dễ nhìn tư thế. Các đường ngắm mảnh giúp xác định vùng có thể kéo để xoay. Mô hình đứng yên khi mở trang và bắt đầu chuyển động khi người tập bấm phát. Thanh tua cho phép dừng tại từng vị trí của một động tác. Mô phỏng plank chỉ cần các nút đổi góc.
 
 ## Chữ và màu
 

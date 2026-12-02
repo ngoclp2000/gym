@@ -16,7 +16,7 @@ Mở địa chỉ Vite in trong terminal. Chạy `npm test` để kiểm tra cá
 ## Tính năng
 
 - Điều chỉnh lộ trình theo mục tiêu, kinh nghiệm, dụng cụ, thời lượng và số buổi mỗi tuần.
-- Xem 11 bài tập với mô hình 3D dựng bằng Three.js. Kéo để xoay, đổi góc, phát chậm hoặc đặt lại. Ảnh WebP dự phòng được kết xuất từ chính mô hình và tư thế mặc định của mỗi bài.
+- Xem 11 bài tập với nhân vật 3D có khung xương bằng Three.js. Kéo để xoay, đổi góc, phát chậm hoặc tua tới từng mốc của động tác. Ảnh WebP dự phòng được kết xuất từ cùng mô hình. Xem [nguồn và cách xuất GLB](tools/avatar/README.md).
 - Ghi từng hiệp, bấm giờ cho bài giữ tư thế và đếm ngược thời gian nghỉ. Có thể rời rồi mở lại buổi đang tập.
 - Xem lịch sử, tiến độ theo tuần và chuỗi ngày tập. Một ngày được tính sau khi lưu ít nhất một buổi hoàn tất. Ngày được xác định theo múi giờ của thiết bị.
 

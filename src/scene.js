@@ -1,26 +1,38 @@
 import * as THREE from 'three';
-import { addStage, makeAthlete } from './model.js';
+import { addStage, loadTrainer, makeAthlete } from './model.js';
 
-const referenceAngle = .83;
-const initialPhase = .29;
-const angles = { angled: referenceAngle, front: 0, side: Math.PI / 2 };
-const floorMotions = new Set(['bridge', 'plank', 'pushup', 'deadbug']);
+const defaultView = { angle: .78, elevation: .14, y: .858, z: 0, height: 2.02, width: 1.77, phase: .32 };
+const exerciseViews = {
+  deadlift: { angle: 1.01 },
+  hinge: { angle: 1.01 },
+  lunge: { angle: -.99, z: -.20, phase: .249 },
+  bridge: { angle: 1.12, elevation: .26, y: .46, z: -.04, height: 1.53, width: 2.37, mat: -.06, phase: .51 },
+  pushup: { angle: 1.17, elevation: .27, y: .42, z: .085, height: 1.55, width: 2.43, mat: .06, phase: .41 },
+  row: { angle: 1.05, y: .82, phase: .50 },
+  press: { y: 1.10, height: 2.38, phase: .50 },
+  deadbug: { angle: -.96, elevation: .40, y: .42, z: -.05, height: 1.65, width: 2.62, mat: -.06, phase: .23 },
+  plank: { angle: 1.20, elevation: .21, y: .43, z: .45, height: 1.52, width: 2.46, mat: .45, phase: 0 },
+};
 
-export function createScene(canvas, exercise, onFailure) {
+export async function createScene(canvas, exerciseId, exercise, onFailure, onPhase = () => {}) {
+  const source = await loadTrainer();
+  if (!canvas.isConnected) return null;
+
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'low-power' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.18;
+  renderer.toneMappingExposure = 1.01;
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera();
-  const athlete = makeAthlete(scene);
-  addStage(scene);
+  const athlete = makeAthlete(scene, source, exerciseId, exercise.load);
+  const framing = { ...defaultView, ...exerciseViews[exerciseId] };
+  addStage(scene, framing.mat);
 
   let playing = false;
   let speed = 1;
-  let phase = initialPhase;
-  let azimuth = referenceAngle;
-  let elevation = .19;
+  let phase = framing.phase;
+  let azimuth = framing.angle;
+  let elevation = framing.elevation;
   let previousTime = 0;
   let frame = 0;
   let drag;
@@ -28,9 +40,7 @@ export function createScene(canvas, exercise, onFailure) {
   let shaderFailed = false;
   renderer.debug.onShaderError = () => { shaderFailed = true; };
 
-  const floor = floorMotions.has(exercise.motion);
-  const inPress = exercise.motion === 'press';
-  const target = new THREE.Vector3(0, floor ? .68 : (inPress ? 1.38 : 1.08), floor ? .03 : 0);
+  const target = new THREE.Vector3(0, framing.y, framing.z);
 
   function render() {
     if (lost) return;
@@ -42,7 +52,7 @@ export function createScene(canvas, exercise, onFailure) {
       radius * Math.cos(azimuth),
     );
     camera.lookAt(target);
-    athlete.update(exercise, phase);
+    athlete.update(phase);
     renderer.render(scene, camera);
     if (shaderFailed) {
       lost = true;
@@ -55,7 +65,7 @@ export function createScene(canvas, exercise, onFailure) {
     const { clientWidth: width, clientHeight: height } = canvas;
     if (!width || !height) return;
     const aspect = width / height;
-    const vertical = Math.max(inPress ? 3.28 : 2.84, (floor ? 3.05 : 2.68) / aspect) / 2;
+    const vertical = Math.max(framing.height, framing.width / aspect) / 2;
     camera.top = vertical;
     camera.bottom = -vertical;
     camera.left = -vertical * aspect;
@@ -67,10 +77,15 @@ export function createScene(canvas, exercise, onFailure) {
     render();
   }
 
-  function tick(time) {
-    if (previousTime) phase = (phase + Math.min(time - previousTime, 80) * speed / 3450) % 1;
-    previousTime = time;
+  function setPhase(next) {
+    phase = Math.max(0, Math.min(1, next));
+    onPhase(phase);
     render();
+  }
+
+  function tick(time) {
+    if (previousTime) setPhase((phase + Math.min(time - previousTime, 80) * speed / (athlete.duration * 1000)) % 1);
+    previousTime = time;
     if (!lost) frame = requestAnimationFrame(tick);
   }
 
@@ -78,17 +93,18 @@ export function createScene(canvas, exercise, onFailure) {
     playing = next;
     previousTime = 0;
     cancelAnimationFrame(frame);
-    if (next && !lost && exercise.motion !== 'plank') frame = requestAnimationFrame(tick);
+    if (next && !lost && exerciseId !== 'plank') frame = requestAnimationFrame(tick);
   }
 
   function setView(view) {
-    azimuth = angles[view];
-    elevation = floor ? .35 : .19;
+    azimuth = view === 'front' ? 0 : view === 'side' ? Math.sign(framing.angle) * Math.PI / 2 : framing.angle;
+    elevation = view === 'front' && framing.mat !== undefined ? .40 : framing.elevation;
     render();
   }
 
   function reset() {
-    phase = initialPhase;
+    phase = framing.phase;
+    onPhase(phase);
     setView('angled');
   }
 
@@ -137,7 +153,7 @@ export function createScene(canvas, exercise, onFailure) {
   resize();
 
   return {
-    play, setView, reset,
+    play, setView, setPhase, reset,
     get available() { return !lost; },
     setSpeed(next) { speed = next; },
     dispose() {
@@ -148,6 +164,7 @@ export function createScene(canvas, exercise, onFailure) {
       canvas.removeEventListener('lostpointercapture', endDrag);
       canvas.removeEventListener('webglcontextlost', onLoss);
       canvas.removeEventListener('webglcontextrestored', onRestore);
+      athlete.dispose();
       const geometries = new Set();
       const materials = new Set();
       scene.traverse((object) => {
@@ -160,6 +177,7 @@ export function createScene(canvas, exercise, onFailure) {
         material.dispose();
       });
       renderer.dispose();
+      renderer.forceContextLoss();
     },
   };
 }
