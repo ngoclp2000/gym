@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock3, Play, SkipForward } from 'lucide-react';
 import { CuePanel, exerciseAmount, PageHeading } from './dashboard.jsx';
 import { Stage } from './Stage.jsx';
+import { logSet, parseSet, undoSet } from './journal.js';
+import { gear } from './exercises.js';
 import { exercises, findNextSet, workoutTitle } from './training.js';
 
 function useCountdown(deadline) {
-  const timeLeft = () => Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  const timeLeft = () => Math.max(0, Math.ceil(((deadline || 0) - Date.now()) / 1000));
   const [seconds, setSeconds] = useState(timeLeft);
 
   useEffect(() => {
@@ -18,7 +20,7 @@ function useCountdown(deadline) {
     }, 200);
     return () => window.clearInterval(id);
   }, [deadline]);
-  return deadline ? seconds : 0;
+  return deadline ? Math.min(seconds, timeLeft()) : 0;
 }
 
 export function SessionPage({ session, buildSession, changeSession, discard, record, navigate }) {
@@ -40,19 +42,15 @@ export function SessionPage({ session, buildSession, changeSession, discard, rec
   const total = workout.exercises.reduce((sum, exercise) => sum + exercise.sets, 0);
   const doneCount = done.reduce((sum, count) => sum + count, 0);
 
-  function doneSet() {
-    changeSession((current) => {
-      if (!current || current.id !== session.id || current.done[index] !== done[index] || current.restUntil > Date.now()) return current;
-      const next = current.done.map((number, i) => number + (i === index ? 1 : 0));
-      return {
-        ...current,
-        done: next,
-        holdUntil: 0,
-        holdSide: 0,
-        restUntil: findNextSet(workout, next) === -1 ? 0 : Date.now() + workout.rest * 1000,
-      };
-    });
+  function doneSet(metrics) {
+    changeSession(current => current.id === session.id ? logSet(current, index, done[index], metrics, Date.now()) : current);
   }
+
+  const undo = doneCount > 0 && (
+    <button className="button button-outline" onClick={() => changeSession(current => current.id === session.id ? undoSet(current) : current)}>
+      Hoàn tác hiệp vừa ghi
+    </button>
+  );
 
   const cancel = (
     <div className="workout-cancel">
@@ -78,6 +76,7 @@ export function SessionPage({ session, buildSession, changeSession, discard, rec
           <p>Lưu buổi tập để cập nhật lịch sử và chuỗi ngày tập.</p>
           <button className="button button-solid" onClick={record}>Lưu buổi tập <ArrowRight size={17} /></button>
         </section>
+        {undo}
         {cancel}
       </>
     );
@@ -118,14 +117,41 @@ export function SessionPage({ session, buildSession, changeSession, discard, rec
               ) : side === 1 ? (
                 <button className="button button-orange" onClick={() => changeSession((current) => ({ ...current, holdSide: 1, holdUntil: 0 }))}>Đổi bên <ArrowRight size={17} /></button>
               ) : (
-                <button className="button button-orange" onClick={doneSet}>Ghi hiệp đã tập <Check size={17} /></button>
+                <SetEntry key={item.id + ':' + done[index]} item={item} previous={session.logs?.findLast(row => row.exerciseId === item.id)} onSave={doneSet} />
               )}
             </div>
           )}
         </Stage>
         <CuePanel exercise={exercise} />
       </div>
+      {undo}
       {cancel}
     </>
+  );
+}
+
+function SetEntry({ item, previous, onSave }) {
+  const [reps, setReps] = useState(String(item.reps ?? ''));
+  const [kg, setKg] = useState(String(previous?.kg ?? ''));
+  const [error, setError] = useState('');
+  const loaded = [gear.dumbbell, gear.machine, gear.cable].includes(exercises[item.id].equipment);
+  function submit(event) {
+    event.preventDefault();
+    try {
+      const metrics = parseSet(item, reps, loaded ? kg : '');
+      setError('');
+      onSave(metrics);
+    } catch (err) { setError(err.message); }
+  }
+
+  return (
+    <form className="set-entry" onSubmit={submit}>
+      <div className="set-fields">
+        {!item.seconds && <label>Số lần thực tế{exercises[item.id].perSide ? ' / bên' : ''} <input inputMode="numeric" name="reps" value={reps} maxLength={4} onChange={e => { setReps(e.target.value); setError(''); }} /></label>}
+        {loaded && <label>Mức tạ (kg, tùy chọn) <input inputMode="decimal" name="kg" value={kg} maxLength={7} placeholder="Ví dụ: 12,5" onChange={e => { setKg(e.target.value); setError(''); }} /></label>}
+      </div>
+      {error && <p role="alert" className="set-error">{error}</p>}
+      <button className="button button-orange" type="submit">Ghi hiệp đã tập <Check size={17} /></button>
+    </form>
   );
 }

@@ -18,10 +18,9 @@ import { Dashboard, longDate } from './dashboard.jsx';
 import { PlanPage, ProgressPage } from './pages.jsx';
 import { DailyPage, LibraryPage } from './library.jsx';
 import { SessionPage } from './session.jsx';
-import { dateKey, defaults, doseFor, findNextSet, goalLabels, planFor, recommendedWorkout, workoutForToday } from './training.js';
+import { dateKey, doseFor, findNextSet, goalLabels, planFor, recommendedWorkout, workoutForToday } from './training.js';
 
-const storageKey = 'nhip-workout-v1';
-const defaultData = { preferences: defaults, history: [], session: null, today: null };
+import { emptyData, mergeBackup, normalizeData, storageKey } from './journal.js';
 const navigation = [
   ['hom-nay', 'Hôm nay', House],
   ['lo-trinh', 'Lộ trình', Layers3],
@@ -32,9 +31,9 @@ const navigation = [
 function loadData() {
   try {
     const raw = JSON.parse(localStorage.getItem(storageKey));
-    return raw ? { ...defaultData, ...raw, preferences: { ...defaults, ...raw.preferences } } : defaultData;
+    return normalizeData(raw);
   } catch {
-    return defaultData;
+    return emptyData;
   }
 }
 
@@ -81,7 +80,9 @@ function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(data));
+      const value = JSON.stringify(data);
+      if (localStorage.getItem(storageKey) !== value) localStorage.setItem(storageKey, value);
+      setStorageFailed(false);
     } catch {
       setStorageFailed(true);
     }
@@ -125,7 +126,7 @@ function App() {
       if (current.session) return current;
       return {
         ...current,
-        session: { id, workout, done: workout.exercises.map(() => 0), restUntil: 0, holdUntil: 0, holdSide: 0 },
+        session: { id, workout, done: workout.exercises.map(() => 0), restUntil: 0, holdUntil: 0, holdSide: 0, logs: [] },
       };
     });
     navigate('buoi-tap');
@@ -145,13 +146,14 @@ function App() {
     if (!session || findNextSet(session.workout, session.done) !== -1) return;
     const finished = new Date();
     setData((current) => {
-      if (current.session?.id !== session.id) return current;
+      const active = current.session;
+      if (active?.id !== session.id || findNextSet(active.workout, active.done) !== -1) return current;
       return {
         ...current,
         session: null,
         history: [...current.history, {
           id: session.id, date: dateKey(finished), code: session.workout.code, name: session.workout.name,
-          sets: session.done.reduce((sum, count) => sum + count, 0),
+          sets: active.done.reduce((sum, count) => sum + count, 0), logs: active.logs ?? [],
         }],
       };
     });
@@ -159,6 +161,12 @@ function App() {
     setSelected(0);
     setNotice('Đã lưu buổi tập và cập nhật chuỗi ngày.');
     navigate('tien-do');
+  }
+
+  function restore(backup) {
+    setData(current => mergeBackup(current, backup, dateKey()));
+    setSelected(0);
+    setNotice('Đã nhập bản sao lưu vào nhật ký trên trình duyệt này.');
   }
 
   function editToday(change) {
@@ -218,7 +226,7 @@ function App() {
             {page === 'lo-trinh' ? <PlanPage preferences={preferences} save={save} navigate={navigate} /> :
               page === 'thu-vien' ? <LibraryPage selected={exerciseId} daily={daily} addExercise={addExercise} navigate={navigate} /> :
               page === 'chon-bai' ? <DailyPage selected={exerciseId} daily={daily} now={now} custom={today?.date === day} active={Boolean(session)} edit={editToday} addExercise={addExercise} navigate={navigate} /> :
-              page === 'tien-do' ? <ProgressPage history={history} now={now} preferences={preferences} navigate={navigate} /> :
+              page === 'tien-do' ? <ProgressPage data={data} restore={restore} history={history} now={now} preferences={preferences} navigate={navigate} /> :
               page === 'buoi-tap' ? <SessionPage session={session} buildSession={start} changeSession={changeSession} discard={discard} record={record} navigate={navigate} /> :
               <div ref={stageAnchor}><Dashboard preferences={preferences} workout={workout} history={history} now={now} index={Math.max(0, Math.min(selected, workout.exercises.length - 1))} select={select} navigate={navigate} start={start} active={Boolean(session)} /></div>}
           </main>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, CalendarDays, Check, Dumbbell, Flame, History, Target } from 'lucide-react';
 import { dayLabels, GoalCard, PageHeading, shortDate, StreakCard, weekRecords } from './dashboard.jsx';
+import { makeBackup, readBackup } from './journal.js';
 import { dateFromKey, dateKey, exercises, goalLabels, planFor, streakFor, weekFor, workoutTitle } from './training.js';
 
 const fields = [
@@ -60,7 +61,7 @@ export function PlanPage({ preferences, save, navigate }) {
   );
 }
 
-export function ProgressPage({ history, now, preferences, navigate }) {
+export function ProgressPage({ history, now, preferences, navigate, data, restore }) {
   const { best } = streakFor(history, now);
   const week = weekFor(now);
   const currentWeek = weekRecords(history, now);
@@ -94,6 +95,13 @@ export function ProgressPage({ history, now, preferences, navigate }) {
                   <span className="exercise-icon"><Check size={19} /></span>
                   <div><strong>{workoutTitle(item)}</strong><span>{shortDate.format(dateFromKey(item.date))}</span></div>
                   <span><Dumbbell size={15} /> {item.sets} hiệp</span>
+                  {item.logs?.length > 0 && <details className="history-sets">
+                    <summary>Chi tiết từng hiệp</summary>
+                    <ul>{item.logs.map(row => <li key={row.exerciseId + ':' + row.set}>
+                      <strong>{exercises[row.exerciseId].name} · Hiệp {row.set}</strong>
+                      <span>{row.seconds ? row.seconds + ' giây' : row.reps + ' lần'}{exercises[row.exerciseId].perSide ? '/bên' : ''}{row.kg == null ? '' : ' · ' + new Intl.NumberFormat('vi-VN').format(row.kg) + ' kg'}</span>
+                    </li>)}</ul>
+                  </details>}
                 </li>
               ))}
             </ul>
@@ -106,8 +114,58 @@ export function ProgressPage({ history, now, preferences, navigate }) {
             </div>
           )}
         </section>
+        <DataBackup data={data} restore={restore} />
         <section className="progress-note"><Flame size={25} /><p>Hoàn tất ít nhất một buổi trong ngày để tính ngày đó vào chuỗi tập.</p></section>
       </div>
     </>
+  );
+}
+
+function DataBackup({ data, restore }) {
+  const [candidate, setCandidate] = useState(null);
+  const [message, setMessage] = useState('');
+  const [pending, setPending] = useState(false);
+
+  function download() {
+    const url = URL.createObjectURL(new Blob([makeBackup(data)], { type: 'application/json' }));
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = 'nhip-sao-luu-' + dateKey() + '.json';
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function choose(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setPending(true);
+    setCandidate(null);
+    setMessage('');
+    try {
+      if (file.size > 8 * 1024 * 1024) throw Error('Tệp vượt quá 8 MB.');
+      setCandidate(readBackup(await file.text()));
+    } catch (error) {
+      setMessage(error instanceof SyntaxError ? 'Không đọc được JSON. Hãy chọn bản sao lưu NHỊP.' : error.message);
+    } finally { setPending(false); }
+  }
+
+  return (
+    <section className="data-backup" aria-labelledby="backup-heading">
+      <h2 id="backup-heading">Sao lưu dữ liệu</h2>
+      <p>Dữ liệu chỉ lưu trên trình duyệt này. Xuất bản sao để mang sang thiết bị hoặc địa chỉ web khác.</p>
+      <button className="button button-outline" onClick={download}>Xuất bản sao JSON</button>
+      <label className="backup-file">Chọn bản sao JSON để nhập
+        <input type="file" accept=".json,application/json" disabled={pending} onChange={choose} />
+      </label>
+      {message && <p role="alert">{message}</p>}
+      {candidate && <div className="backup-confirm">
+        <p role="status">Tệp có {candidate.history.length} buổi. Nhật ký sẽ được gộp, không ghi đè buổi trùng. Thiết lập lộ trình trong tệp sẽ thay thiết lập hiện tại. Buổi đang tập và danh sách hôm nay trên máy này được ưu tiên giữ lại.</p>
+        <button className="button button-solid" onClick={() => { restore(candidate); setCandidate(null); }}>Nhập và gộp dữ liệu</button>
+        <button className="button button-outline" onClick={() => setCandidate(null)}>Hủy nhập</button>
+      </div>}
+    </section>
   );
 }
